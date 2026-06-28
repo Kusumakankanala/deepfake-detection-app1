@@ -1,0 +1,127 @@
+<!doctype html>
+<head>
+	<title>DeepFake Detection</title>
+	<link rel="stylesheet" href="./upload.css">
+	<style>
+		body{
+			background-color: rgba(230, 230, 250, 0.855);
+			color: black;
+		}
+
+		.button {
+		background-color: #4CAF50; /* Green */
+		border: none;
+		color: white;
+		padding: 16px 32px;
+		text-align: center;
+		text-decoration: none;
+		display: inline-block;
+		font-size: 16px;
+		margin: 4px 2px;
+		transition-duration: 0.4s;
+		cursor: pointer;
+		}
+		.button1 {
+			background-color: white; 
+			color: black; 
+			border: 2px solid #4CAF50;
+			}
+
+			.button1:hover {
+			background-color: #4CAF50;
+			color: white;
+			}
+
+			.button2 {
+			background-color: white; 
+			color: black; 
+			border: 2px solid #008CBA;
+			}
+
+			.button2:hover {
+			background-color: #008CBA;
+			color: white;
+			}
+	h1#title{
+		font-size: 40px;
+		color: rgb(230, 87, 87);
+		text-align: center;
+		font-family: sans-serif;
+	}
+	h2{
+		font-size: 25px;
+	}
+	main{
+		/* align-items: center; */
+		position: absolute;
+		width: 100%;
+		display: grid;
+		justify-content: center;
+		/* padding-left: 30px; */
+	}
+	p#res{
+		font-size: 35px;
+		font-weight: 400;
+	}
+	</style>
+</head>
+<body>
+
+	<div class="header">
+		<h1 id="title">DeepFake Video Detection</h1>
+	</div>
+	<main>
+<h2 >Select a video to upload and play</h2>
+<p id="msg">
+	{% with messages = get_flashed_messages() %}
+	  {% if messages %}
+		<ul>
+		{% for message in messages %}
+		  <li>{{ message }}</li>
+		{% endfor %}
+		</ul>
+	  {% endif %}
+	{% endwith %}
+</p>
+{% if filename %}
+	<div style="margin: 10px auto;">
+		<video autoplay="autoplay" controls="controls" preload="preload" width="800px" height="500px">
+			<source src="{{ url_for('display_video', filename=filename) }}" type="video/mp4"></source>
+		</video>
+	</div>
+{% endif %}
+<form method="post" action="/" enctype="multipart/form-data">
+    <dl>
+		<p>
+			<input type="file" name="file" autocomplete="off" required>
+		</p>
+    </dl>
+    <p>
+		<input type="submit" value="Upload" class="button button1" >
+	</p>
+	<!-- <button >Analyze</button> -->
+</form>
+{% if filename %}
+<form method="get" action="{{ url_for('sequence_prediction', filename=filename) }}" enctype="multipart/form-data">
+	<p>
+		<label for="predict">Predict the Video</label>
+		<input type="submit" value="Predict" class="button button2" >
+	</p>
+</form>
+{% endif %}
+
+<br>
+<p id="res">{{prediction}}</p>
+</main>
+<script>
+	let res = document.getElementById('res');
+	// alert(res.innerHTML)
+	if(res.innerHTML === 'REAL'){
+		res.style.color='green';
+	}
+	else{
+		res.style.color='red';
+	}
+</script>
+</body>
+</html>
